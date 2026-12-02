@@ -18,7 +18,7 @@
 ```bash
 python -m pip install -r requirements.txt
 python src/seed_words.py      # 기초 단어 100개 적재 (최초 1회, 선택)
-python src/app.py             # http://127.0.0.1:5000 접속
+python src/app.py             # 이 PC: http://127.0.0.1:5000 / 같은 네트워크: http://<PC의 IP>:5000
 ```
 
 처음 접속하면 회원 가입 화면이 열립니다. 가입 후 `단어 관리`에서 단어를 등록하거나 CSV를 가져옵니다. 학습은 서로 다른 뜻의 단어가 4개 이상 있어야 시작됩니다.

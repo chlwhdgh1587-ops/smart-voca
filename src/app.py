@@ -2,9 +2,11 @@
 # -*- coding: utf-8 -*-
 # 2026-10-21 - 스마트보카 - Flask 진입점과 HTTP 라우트 (아키텍처 설계서 5절)
 #   2026-11-25: 검색·CSV 가져오기, 카드 암기, 시험, 통계 확장 라우트 추가
+#   2026-12-02: 같은 네트워크의 다른 PC에서 접속하도록 기본 주소를 0.0.0.0으로 변경 (SMARTVOCA_HOST로 바꿈)
 # 파일 위치: src/app.py
 #
-# 실행: python src/app.py  →  http://127.0.0.1:5000
+# 실행: python src/app.py  →  이 PC: http://127.0.0.1:5000, 같은 네트워크: http://<PC의 IP>:5000
+# 이 PC에서만 열려면: SMARTVOCA_HOST=127.0.0.1 python src/app.py
 # 서버: gunicorn --chdir src --bind 0.0.0.0:8080 "app:create_app()"
 
 import os
@@ -376,4 +378,6 @@ def create_app(db_path=None):
 
 
 if __name__ == "__main__":
-    create_app().run(host="127.0.0.1", port=5000, debug=False, threaded=False)
+    # 기본은 모든 네트워크 주소에서 받는다. 같은 와이파이의 다른 PC가 접속할 수 있다.
+    host = os.environ.get("SMARTVOCA_HOST", "0.0.0.0")
+    create_app().run(host=host, port=5000, debug=False, threaded=False)

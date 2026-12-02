@@ -16,7 +16,7 @@
 | 주요 라이브러리 | Flask 3.x (웹 서버), sqlite3 (표준 라이브러리) |
 | 프론트엔드 | HTML 템플릿(Jinja), CSS, 바닐라 JavaScript (외부 라이브러리 없음) |
 | DB | SQLite (로컬 `data/smartvoca.db`, 서버 `/data/voca.db`). 실행 시 테이블 자동 생성, v1→v2 자동 이관 |
-| 실행 환경 | 교실 PC 로컬 실행 (`http://127.0.0.1:5000`). 기말 과제 서버는 Docker 이미지 + gunicorn (0.0.0.0:8080, UID 10001) |
+| 실행 환경 | 교실 PC 로컬 실행 (`http://127.0.0.1:5000`, 같은 네트워크에는 `0.0.0.0` 기본. `SMARTVOCA_HOST`로 변경). 기말 과제 서버는 Docker 이미지 + gunicorn (0.0.0.0:8080, UID 10001) |
 
 ## 상위 정책 참조
 
