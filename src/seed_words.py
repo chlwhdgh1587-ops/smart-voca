@@ -46,6 +46,7 @@ def seed_missing_words(conn, csv_path=DEFAULT_CSV_PATH):
 
     완료 표시에는 적재한 목록 파일의 해시를 남긴다. 목록이 그대로면 아무것도 하지 않으므로
     학생이 지운 기초 단어는 앱을 다시 켜도 되살아나지 않는다. 목록 파일이 바뀌면 한 번 더 빠진 단어를 채운다.
+    단, DB에 단어가 하나도 없으면 완료 표시와 상관없이 목록 전체를 다시 채운다.
     이미 있는 단어(뜻 포함)는 덮어쓰지 않는다. 파일이 없으면 0을 돌려준다.
     """
     path = Path(csv_path)
@@ -53,7 +54,8 @@ def seed_missing_words(conn, csv_path=DEFAULT_CSV_PATH):
         return 0
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     done = conn.execute("SELECT value FROM app_meta WHERE key = ?", (BASIC_WORDS_DIGEST_KEY,)).fetchone()
-    if done is not None and done[0] == digest:
+    word_count = conn.execute("SELECT COUNT(*) FROM word").fetchone()[0]
+    if word_count > 0 and done is not None and done[0] == digest:
         return 0
     added, _skipped, _invalid = load_words(conn, path)
     with conn:

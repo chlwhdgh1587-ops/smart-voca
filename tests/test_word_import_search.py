@@ -135,6 +135,16 @@ class SeedIfEmptyTest(unittest.TestCase):
         self.assertEqual(seed_words.seed_missing_words(self.conn, second), 0)
         self.assertEqual(self.word_count(), 2)
 
+    def test_empty_db_is_refilled_even_after_a_first_seed(self):
+        # 단어를 모두 지워 DB가 비면, 완료 표시가 있어도 기초 단어 200개를 다시 채운다
+        import seed_words  # noqa: E402
+
+        self.assertEqual(seed_words.seed_missing_words(self.conn), 200)
+        self.conn.execute("DELETE FROM word")
+        self.conn.commit()
+        self.assertEqual(seed_words.seed_missing_words(self.conn), 200)
+        self.assertEqual(self.word_count(), 200)
+
     def test_missing_csv_adds_nothing(self):
         import seed_words  # noqa: E402
 
