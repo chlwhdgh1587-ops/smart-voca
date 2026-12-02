@@ -200,22 +200,55 @@ class StudyServiceTest(unittest.TestCase):
         self.assertEqual(unfinished, 1)
         self.assertEqual(self.state(answered_english)["in_review"], 1)
 
-    def test_session_progress_counts_finished_words_across_blocks(self):
-        # 화면 진행률: 끝낸 단어 수 / 세션 단어 수. 틀린 단어는 맞힐 때까지 끝난 것으로 치지 않는다
+    def test_wrong_new_word_is_reviewed_same_day_and_next_day(self):
+        # 틀린 신규 단어는 같은 날 복습 대상이고, 다음 날에도 복습 대상이다 (2026-12-02)
+        self.add_words()
+        active = study_service.resume_or_start_session(self.conn, USER, DAY1)
+        question = study_service.current_question(self.conn, active, self.rng)
+        wrong = next(option for option in question["options"] if option != question["correct_meaning"])
+        study_service.submit_answer(self.conn, USER, question["word_id"], wrong, DAY1)
+        self.assertEqual(study_service._review_candidate_ids(self.conn, USER, DAY1), [question["word_id"]])
+        self.assertEqual(study_service._review_candidate_ids(self.conn, USER, DAY2), [question["word_id"]])
+
+    def test_same_day_restart_reviews_only_wrong_words(self):
+        # 같은 날 세션을 끝낸 뒤 다시 시작하면, 틀린 단어만 복습 블록으로 나온다 (맞힌 단어는 나오지 않음)
+        self.add_words()
+        active = study_service.resume_or_start_session(self.conn, USER, DAY1)
+        question = study_service.current_question(self.conn, active, self.rng)
+        wrong_word_id = question["word_id"]
+        wrong = next(option for option in question["options"] if option != question["correct_meaning"])
+        study_service.submit_answer(self.conn, USER, wrong_word_id, wrong, DAY1)
+        self.answer_all_correctly(active, DAY1)
+
+        again = study_service.resume_or_start_session(self.conn, USER, DAY1)
+        self.assertIsNotNone(again)
+        self.assertEqual([block.name for block in again.blocks], [study_service.BLOCK_REVIEW])
+        self.assertEqual(again.blocks[0].queue, [wrong_word_id])
+
+    def test_session_progress_counts_every_answered_word_once(self):
+        # 화면 진행률: 답을 낸 단어 수 / 세션 단어 수. 틀린 답도 1로 센다. 같은 단어를 다시 풀어도 한 번만 센다
         self.add_words()
         active = study_service.resume_or_start_session(self.conn, USER, DAY1)
         self.assertEqual(study_service.session_progress(active), (0, len(WORDS)))
 
         question = study_service.current_question(self.conn, active, self.rng)
         self.assertEqual((question["session_done"], question["session_total"]), (0, len(WORDS)))
+        wrong_word_id = question["word_id"]
         wrong = next(option for option in question["options"] if option != question["correct_meaning"])
-        study_service.submit_answer(self.conn, USER, question["word_id"], wrong, DAY1)
-        question = study_service.current_question(self.conn, active, self.rng)
-        self.assertEqual(question["session_done"], 0)
+        study_service.submit_answer(self.conn, USER, wrong_word_id, wrong, DAY1)
+        self.assertEqual(study_service.session_progress(active), (1, len(WORDS)))
 
-        study_service.submit_answer(self.conn, USER, question["word_id"], question["correct_meaning"], DAY1)
-        question = study_service.current_question(self.conn, active, self.rng)
-        self.assertEqual((question["session_done"], question["session_total"]), (1, len(WORDS)))
+        # 틀린 단어는 큐 끝에 다시 나온다. 나머지 단어를 모두 맞혀 그 단어가 다시 나오게 한다
+        while True:
+            question = study_service.current_question(self.conn, active, self.rng)
+            if question["word_id"] == wrong_word_id:
+                break
+            study_service.submit_answer(self.conn, USER, question["word_id"], question["correct_meaning"], DAY1)
+        self.assertEqual(study_service.session_progress(active), (len(WORDS), len(WORDS)))
+
+        # 재출제된 틀린 단어를 맞혀도 이미 센 단어라서 진행률은 그대로다
+        study_service.submit_answer(self.conn, USER, wrong_word_id, question["correct_meaning"], DAY1)
+        self.assertEqual(study_service.session_progress(active), (len(WORDS), len(WORDS)))
 
     def test_session_progress_reaches_total_on_last_answer(self):
         # 마지막 문제를 맞히면 세션 단어 수와 같아지고 세션이 끝난다

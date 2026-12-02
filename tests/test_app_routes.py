@@ -193,7 +193,10 @@ class AppRoutesTest(unittest.TestCase):
             if wrong_english is None:
                 wrong_english = english
                 selected = next(value for value in meanings.values() if value != meaning)
-            self.client.post("/api/study/answer", json={"word_id": word_id, "selected_meaning": selected})
+            answer = self.client.post("/api/study/answer", json={"word_id": word_id, "selected_meaning": selected})
+            # 첫 세션이 끝나면 멈춘다. 틀린 단어는 같은 날 복습 대상이라 다음 /study는 새 복습 세션을 연다
+            if answer.get_json()["session_finished"]:
+                break
         done = self.client.get("/study/done").get_data(as_text=True)
         # 틀린 단어는 같은 세션에서 다시 나와 맞히므로 맞힌 문제 5개(단어 5개 + 재출제 1회 중 정답), 틀린 문제 1개
         self.assertIn("맞힌 문제 5개 · 틀린 문제 1개", done)

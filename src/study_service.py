@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # 2026-10-21 - 스마트보카 - 세션 구성, 객관식 출제, 답안 처리, 복습 해제 (FR-02, FR-03)
 #   2026-11-25: 계정별 학습 상태, 설정 반영, 일차 계산, 자주 틀린 단어 섞기, 카드 목록 추가
-#   2026-12-02: 세션 전체 진행률(끝낸 단어 수 / 세션 단어 수) 추가
+#   2026-12-02: 세션 전체 진행률(답을 낸 단어 수 / 세션 단어 수) 추가. 틀린 답도 진행률에 포함
 # 파일 위치: src/study_service.py
 
 import math
@@ -51,7 +51,8 @@ class ActiveSession:
     current: dict = None
     answered: int = 0
     correct: int = 0
-    total_words: int = 0       # 세션 시작 시 복습+신규 블록의 단어 수 합계 (끝난 블록은 blocks에서 빠진다)
+    total_words: int = 0       # 세션 시작 시 복습+신규 블록의 단어 수 합계
+    answered_word_ids: set = field(default_factory=set)  # 답을 한 번이라도 낸 단어 (맞힌 것과 틀린 것 모두)
 
 
 _active_sessions = {}      # user_id -> ActiveSession
@@ -109,8 +110,23 @@ def current_day_number(conn, user_id, today):
     return len(dates) if today in dates else len(dates) + 1
 
 
+def _today_wrong_word_ids(conn, user_id, today):
+    """오늘 한 번이라도 틀린 단어 중 아직 연속 정답 3회에 못 미친 단어. 같은 날 다시 복습한다 (2026-12-02)."""
+    rows = conn.execute(
+        "SELECT DISTINCT a.word_id FROM attempt a "
+        "JOIN word_state ws ON ws.user_id = a.user_id AND ws.word_id = a.word_id "
+        "WHERE a.user_id = ? AND a.is_correct = 0 AND substr(a.attempted_at, 1, 10) = ? "
+        "AND ws.in_review = 1 AND ws.consecutive_correct < ?",
+        (user_id, today, MASTERY_STREAK),
+    ).fetchall()
+    return [row[0] for row in rows]
+
+
 def _review_candidate_ids(conn, user_id, today):
-    """복습 대상: 복습 표시가 남은 단어 + 자주 틀린 단어 (VOCA-FR-013). 오늘 공부한 단어는 뺀다."""
+    """복습 대상: 복습 표시가 남은 단어 + 자주 틀린 단어 (VOCA-FR-013) + 오늘 틀린 단어 (같은 날 복습).
+
+    오늘 맞히기만 한 단어는 넣지 않는다.
+    """
     due = conn.execute(
         "SELECT ws.word_id FROM word_state ws JOIN word w ON w.id = ws.word_id "
         "WHERE ws.user_id = ? AND ws.in_review = 1 AND (ws.last_studied_on IS NULL OR ws.last_studied_on < ?)",
@@ -118,6 +134,7 @@ def _review_candidate_ids(conn, user_id, today):
     ).fetchall()
     ids = {row[0] for row in due}
     ids.update(_weak_word_ids(conn, user_id, today))
+    ids.update(_today_wrong_word_ids(conn, user_id, today))
     if not ids:
         return []
     placeholders = ",".join("?" for _ in ids)
@@ -333,13 +350,11 @@ def _prepare_next(conn, active):
 
 
 def session_progress(active):
-    """세션 전체 진행률 (끝낸 단어 수, 세션 단어 수).
+    """세션 전체 진행률 (푼 단어 수, 세션 단어 수).
 
-    틀려서 다시 나오는 단어는 맞힐 때까지 끝난 것으로 치지 않는다.
-    큐에 남은 단어가 곧 아직 끝나지 않은 단어다 (큐에는 단어가 한 번만 들어 있다).
+    단어마다 처음 답한 순간 1로 센다. 맞혔는지는 상관없다. 틀린 단어는 같은 세션에서 다시 나오지만 한 번만 센다.
     """
-    remaining = sum(len(block.queue) for block in active.blocks)
-    return active.total_words - remaining, active.total_words
+    return len(active.answered_word_ids), active.total_words
 
 
 def current_question(conn, active, rng=None):
@@ -417,6 +432,7 @@ def submit_answer(conn, user_id, word_id, selected_meaning, today):
     block.queue.pop(0)
     if _needs_repeat(block, is_correct, new_streak):
         block.queue.append(word_id)
+    active.answered_word_ids.add(word_id)
     active.current = None
     active.answered += 1
     active.correct += int(is_correct)
