@@ -58,6 +58,16 @@ class WordSearchImportTest(unittest.TestCase):
         meaning = self.conn.execute("SELECT meaning FROM word WHERE english = 'apple'").fetchone()[0]
         self.assertEqual(meaning, "사과")
 
+    def test_import_2000_rows_with_duplicates_and_invalid_row(self):
+        # FR-003 증빙: 2,000행 CSV를 한 번에 가져오고, 중복 2행과 잘못된 행 1행을 세어 건너뛴다 (2026-12-02)
+        lines = ["english,meaning"]
+        lines += [f"word{index:04d},뜻{index:04d}" for index in range(2000)]
+        lines += ["apple,애플", "banana,바나나 2", ",빈 영어"]
+        raw = "\n".join(lines).encode("utf-8")
+        result = word_service.import_words_csv(self.conn, raw)
+        self.assertEqual(result, {"added": 2000, "duplicate": 2, "invalid": 1})
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM word").fetchone()[0], 2002)
+
     def test_import_rejects_missing_columns(self):
         with self.assertRaises(word_service.WordError):
             word_service.import_words_csv(self.conn, "word,mean\nx,y\n".encode("utf-8"))
