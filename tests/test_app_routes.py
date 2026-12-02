@@ -198,8 +198,8 @@ class AppRoutesTest(unittest.TestCase):
             if answer.get_json()["session_finished"]:
                 break
         done = self.client.get("/study/done").get_data(as_text=True)
-        # 틀린 단어는 같은 세션에서 다시 나와 맞히므로 맞힌 문제 5개(단어 5개 + 재출제 1회 중 정답), 틀린 문제 1개
-        self.assertIn("맞힌 문제 5개 · 틀린 문제 1개", done)
+        # 틀린 단어는 같은 세션에서 다시 나와 맞히므로 학습한 단어는 5개, 그중 틀린 단어는 1개
+        self.assertIn("오늘의 학습 5개 중 1개 틀림", done)
         self.assertIn("틀린 단어 1개", done)
         self.assertIn(f"<strong>{wrong_english}</strong>", done)
 

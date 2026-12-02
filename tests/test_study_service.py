@@ -11,6 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 import db  # noqa: E402
+import exam_service  # noqa: E402
 import study_service  # noqa: E402
 import word_service  # noqa: E402
 
@@ -209,6 +210,17 @@ class StudyServiceTest(unittest.TestCase):
         study_service.submit_answer(self.conn, USER, question["word_id"], wrong, DAY1)
         self.assertEqual(study_service._review_candidate_ids(self.conn, USER, DAY1), [question["word_id"]])
         self.assertEqual(study_service._review_candidate_ids(self.conn, USER, DAY2), [question["word_id"]])
+
+    def test_exam_wrong_on_studied_word_is_reviewed_same_day_and_next_day(self):
+        # 시험에서 틀린 학습 단어는 같은 날과 다음 날 복습 대상이다 (2026-12-02)
+        self.add_words()
+        active = study_service.resume_or_start_session(self.conn, USER, DAY1)
+        self.answer_all_correctly(active, DAY1)
+        exam_id = exam_service.create_exam(self.conn, USER, 5, "en2ko", "choice", DAY1, random.Random(2))
+        item = exam_service.current_item(self.conn, exam_id)
+        exam_service.answer_item(self.conn, USER, exam_id, item["id"], "틀린답", DAY1)
+        self.assertIn(item["word_id"], study_service._review_candidate_ids(self.conn, USER, DAY1))
+        self.assertIn(item["word_id"], study_service._review_candidate_ids(self.conn, USER, DAY2))
 
     def test_same_day_restart_reviews_only_wrong_words(self):
         # 같은 날 세션을 끝낸 뒤 다시 시작하면, 틀린 단어만 복습 블록으로 나온다 (맞힌 단어는 나오지 않음)

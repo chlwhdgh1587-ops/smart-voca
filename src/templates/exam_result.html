@@ -17,6 +17,7 @@
 
 <section class="card">
   <h2>틀린 문항</h2>
+  <p class="muted">시험 {{ result.total }}개 중 {{ result.total - result.correct }}개 틀림</p>
   {% if result.wrong_items %}
   <div class="table-wrap">
     <table class="report-table">

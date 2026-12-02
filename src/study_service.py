@@ -111,13 +111,17 @@ def current_day_number(conn, user_id, today):
 
 
 def _today_wrong_word_ids(conn, user_id, today):
-    """오늘 한 번이라도 틀린 단어 중 아직 연속 정답 3회에 못 미친 단어. 같은 날 다시 복습한다 (2026-12-02)."""
+    """오늘 학습이나 시험에서 한 번이라도 틀린 단어 중 아직 연속 정답 3회에 못 미친 단어. 같은 날 다시 복습한다 (2026-12-02)."""
     rows = conn.execute(
-        "SELECT DISTINCT a.word_id FROM attempt a "
-        "JOIN word_state ws ON ws.user_id = a.user_id AND ws.word_id = a.word_id "
-        "WHERE a.user_id = ? AND a.is_correct = 0 AND substr(a.attempted_at, 1, 10) = ? "
-        "AND ws.in_review = 1 AND ws.consecutive_correct < ?",
-        (user_id, today, MASTERY_STREAK),
+        "SELECT DISTINCT wrong.word_id FROM ("
+        "  SELECT word_id FROM attempt WHERE user_id = ? AND is_correct = 0 AND substr(attempted_at, 1, 10) = ? "
+        "  UNION "
+        "  SELECT ei.word_id FROM exam_item ei JOIN exam_session es ON es.id = ei.exam_id "
+        "  WHERE es.user_id = ? AND ei.is_correct = 0 AND substr(ei.answered_at, 1, 10) = ?"
+        ") wrong "
+        "JOIN word_state ws ON ws.user_id = ? AND ws.word_id = wrong.word_id "
+        "WHERE ws.in_review = 1 AND ws.consecutive_correct < ?",
+        (user_id, today, user_id, today, user_id, MASTERY_STREAK),
     ).fetchall()
     return [row[0] for row in rows]
 

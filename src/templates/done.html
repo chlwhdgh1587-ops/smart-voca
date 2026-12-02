@@ -18,7 +18,7 @@
       <div class="stat-value">{{ mastery.mastered }}<small> 개</small></div>
     </div>
   </div>
-  <p class="muted">맞힌 문제 {{ summary.correct }}개 · 틀린 문제 {{ summary.wrong }}개</p>
+  <p class="muted">오늘의 학습 {{ summary.learned }}개 중 {{ wrong_words|length }}개 틀림</p>
   {% if wrong_words %}
   <div class="wrong-words">
     <h2>틀린 단어 {{ wrong_words|length }}개</h2>

@@ -220,6 +220,14 @@ def answer_item(conn, user_id, exam_id, item_id, answer, today):
             "UPDATE exam_item SET selected_answer = ?, is_correct = ?, answered_at = ? WHERE id = ?",
             (answer or "", int(is_correct), _timestamp(today), item_id),
         )
+        if not is_correct:
+            # 시험에서 틀린 단어 중 이미 학습한 단어는 복습 대상이 된다 (2026-12-02).
+            # 아직 학습하지 않은 단어는 신규 학습에서 처음 나오므로 건드리지 않는다.
+            conn.execute(
+                "UPDATE word_state SET in_review = 1, consecutive_correct = 0 "
+                "WHERE user_id = ? AND word_id = ? AND first_studied_on IS NOT NULL",
+                (user_id, current["word_id"]),
+            )
         if current_item(conn, exam_id) is None:
             conn.execute(
                 "UPDATE exam_session SET finished_at = ? WHERE id = ?",
