@@ -210,6 +210,7 @@ def create_app(db_path=None):
         return render_template(
             "done.html",
             summary=report_service.session_summary(conn, user_id, session_id),
+            wrong_words=report_service.session_wrong_words(conn, user_id, session_id),
             mastery=report_service.mastery_summary(conn, user_id),
         )
 

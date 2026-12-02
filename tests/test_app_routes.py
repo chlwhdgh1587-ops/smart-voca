@@ -6,6 +6,7 @@
 # Flask가 설치된 환경에서만 실행된다: python -m unittest discover -s tests
 
 import io
+import re
 import shutil
 import sys
 import tempfile
@@ -164,6 +165,29 @@ class AppRoutesTest(unittest.TestCase):
 
     def test_unknown_exam_is_not_found(self):
         self.assertEqual(self.client.get("/exam/999/result").status_code, 404)
+
+    def test_study_done_page_lists_wrong_words(self):
+        # 완료 화면: 맞힌/틀린 문제 수와 틀린 단어(정답 뜻)를 보여 준다
+        meanings = dict(WORDS)
+        wrong_english = None
+        while True:
+            response = self.client.get("/study")
+            if response.status_code == 302:
+                break
+            body = response.get_data(as_text=True)
+            word_id = int(re.search(r'data-word-id="(\d+)"', body).group(1))
+            english = re.search(r'data-english="([^"]+)"', body).group(1)
+            meaning = meanings[english]
+            selected = meaning
+            if wrong_english is None:
+                wrong_english = english
+                selected = next(value for value in meanings.values() if value != meaning)
+            self.client.post("/api/study/answer", json={"word_id": word_id, "selected_meaning": selected})
+        done = self.client.get("/study/done").get_data(as_text=True)
+        # 틀린 단어는 같은 세션에서 다시 나와 맞히므로 맞힌 문제 5개(단어 5개 + 재출제 1회 중 정답), 틀린 문제 1개
+        self.assertIn("맞힌 문제 5개 · 틀린 문제 1개", done)
+        self.assertIn("틀린 단어 1개", done)
+        self.assertIn(f"<strong>{wrong_english}</strong>", done)
 
 
 if __name__ == "__main__":

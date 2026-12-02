@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 # 2026-10-21 - 스마트보카 - 학습 기록 집계 (FR-04)
 #   2026-11-25: 계정별 집계, 진도 현황, 시험 추이, 자주 틀린 단어 추가 (VOCA-FR-031~034)
+#   2026-12-02: 세션 완료 화면의 맞힌/틀린 문제 수, 세션 중 틀린 단어 목록 추가
 # 파일 위치: src/report_service.py
 
 from study_service import BLOCK_NEW, MASTERY_STREAK, current_day_number
@@ -55,11 +56,26 @@ def session_summary(conn, user_id, session_id):
         (BLOCK_NEW, user_id, session_id),
     ).fetchone()
     attempts = row["attempt_count"]
+    correct = row["correct_count"] or 0
     return {
         "learned": row["learned_count"],
         "attempts": attempts,
-        "rate": _rate(row["correct_count"] or 0, attempts),
+        "correct": correct,
+        "wrong": attempts - correct,
+        "rate": _rate(correct, attempts),
     }
+
+
+def session_wrong_words(conn, user_id, session_id):
+    """세션 중 한 번이라도 틀린 단어와 정답 뜻, 틀린 횟수 (틀린 횟수 많은 순)"""
+    rows = conn.execute(
+        "SELECT w.english, w.meaning, COUNT(*) AS wrong_count "
+        "FROM attempt a JOIN word w ON w.id = a.word_id "
+        "WHERE a.user_id = ? AND a.session_id = ? AND a.is_correct = 0 "
+        "GROUP BY a.word_id ORDER BY wrong_count DESC, w.english",
+        (user_id, session_id),
+    ).fetchall()
+    return [dict(row) for row in rows]
 
 
 def mastery_summary(conn, user_id):

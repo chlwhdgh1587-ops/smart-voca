@@ -518,6 +518,23 @@ input:focus {
   margin: 24px 0;
 }
 
+.done .wrong-words {
+  margin: 0 auto 20px;
+  max-width: 420px;
+  text-align: left;
+}
+
+.done .wrong-words h2 {
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+
+.done .wrong-words ul {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.8;
+}
+
 /* 표 */
 
 .table-wrap {

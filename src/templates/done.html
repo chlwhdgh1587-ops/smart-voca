@@ -18,6 +18,17 @@
       <div class="stat-value">{{ mastery.mastered }}<small> 개</small></div>
     </div>
   </div>
+  <p class="muted">맞힌 문제 {{ summary.correct }}개 · 틀린 문제 {{ summary.wrong }}개</p>
+  {% if wrong_words %}
+  <div class="wrong-words">
+    <h2>틀린 단어 {{ wrong_words|length }}개</h2>
+    <ul>
+      {% for word in wrong_words %}
+      <li><strong>{{ word.english }}</strong> — {{ word.meaning }}{% if word.wrong_count > 1 %} <span class="muted">({{ word.wrong_count }}번 틀림)</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
   <p class="muted">복습 대기 {{ mastery.review_pending }}개</p>
   <a class="button primary large" href="{{ url_for('home') }}">홈으로</a>
 </section>

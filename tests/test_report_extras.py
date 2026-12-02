@@ -42,6 +42,23 @@ class ReportExtrasTest(unittest.TestCase):
         self.assertEqual(weak[0]["english"], question["english"])
         self.assertEqual(weak[0]["wrong"], 1)
 
+    def test_session_summary_counts_correct_and_wrong_answers(self):
+        # 완료 화면: 맞힌/틀린 문제 수와 세션 중 틀린 단어 목록 (틀린 횟수 많은 순)
+        active = study_service.resume_or_start_session(self.conn, USER, DAY1)
+        rng = random.Random(3)
+        question = study_service.current_question(self.conn, active, rng)
+        wrong = next(option for option in question["options"] if option != question["correct_meaning"])
+        wrong_english = question["english"]
+        wrong_meaning = question["correct_meaning"]
+        study_service.submit_answer(self.conn, USER, question["word_id"], wrong, DAY1)
+        question = study_service.current_question(self.conn, active, rng)
+        study_service.submit_answer(self.conn, USER, question["word_id"], question["correct_meaning"], DAY1)
+
+        summary = report_service.session_summary(self.conn, USER, active.session_id)
+        self.assertEqual((summary["correct"], summary["wrong"]), (1, 1))
+        wrong_words = report_service.session_wrong_words(self.conn, USER, active.session_id)
+        self.assertEqual(wrong_words, [{"english": wrong_english, "meaning": wrong_meaning, "wrong_count": 1}])
+
     def test_progress_counts_mastered_words_and_day(self):
         # VOCA-FR-031: 현재 일차와 암기한 단어 수 / 전체
         progress = report_service.progress_summary(self.conn, USER, DAY1)
