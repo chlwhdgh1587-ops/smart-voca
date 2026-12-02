@@ -91,6 +91,18 @@ class SeedIfEmptyTest(unittest.TestCase):
         self.assertEqual(seed_words.seed_missing_words(self.conn), 0)
         self.assertEqual(self.word_count(), 100)
 
+    def test_deleted_basic_word_stays_deleted_after_restart(self):
+        # 한 번 적재한 뒤 학생이 지운 기초 단어는 다시 켜도 되살아나지 않는다
+        import seed_words  # noqa: E402
+
+        seed_words.seed_missing_words(self.conn)
+        word_id = self.conn.execute("SELECT id FROM word WHERE english = 'available'").fetchone()[0]
+        word_service.delete_word(self.conn, word_id)
+        self.assertEqual(seed_words.seed_missing_words(self.conn), 0)
+        self.assertEqual(self.word_count(), 99)
+        remaining = self.conn.execute("SELECT COUNT(*) FROM word WHERE english = 'available'").fetchone()[0]
+        self.assertEqual(remaining, 0)
+
     def test_student_words_are_kept_and_missing_basic_words_are_added(self):
         # 학생이 직접 등록한 단어는 그대로 두고, 빠진 기초 단어만 채운다
         import seed_words  # noqa: E402

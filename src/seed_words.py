@@ -9,6 +9,7 @@
 
 import csv
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import db
@@ -37,15 +38,25 @@ def load_words(conn, csv_path):
     return added, skipped, invalid
 
 
-def seed_missing_words(conn, csv_path=DEFAULT_CSV_PATH):
-    """기초 단어 중 DB에 없는 것만 넣고, 넣은 수를 돌려준다.
+BASIC_WORDS_DONE_KEY = "basic_words_seeded"
 
-    이미 있는 단어(뜻 포함)는 건너뛰므로 덮어쓰지 않는다. 파일이 없으면 0을 돌려준다.
-    여러 번 실행해도 결과가 같다. 학생이 직접 등록한 단어가 있어도 기초 단어가 빠지지 않는다.
+
+def seed_missing_words(conn, csv_path=DEFAULT_CSV_PATH):
+    """기초 단어를 DB에 한 번만 넣고, 넣은 수를 돌려준다.
+
+    처음 실행할 때 DB에 없는 기초 단어만 넣고 완료 표시를 남긴다. 완료 표시가 있으면 아무것도 하지 않는다.
+    그래서 학생이 지운 기초 단어는 앱을 다시 켜도 되살아나지 않는다. 이미 있는 단어(뜻 포함)는 덮어쓰지 않는다.
+    파일이 없으면 완료 표시도 남기지 않고 0을 돌려준다.
     """
-    if not Path(csv_path).exists():
+    done = conn.execute("SELECT value FROM app_meta WHERE key = ?", (BASIC_WORDS_DONE_KEY,)).fetchone()
+    if done is not None or not Path(csv_path).exists():
         return 0
     added, _skipped, _invalid = load_words(conn, csv_path)
+    with conn:
+        conn.execute(
+            "INSERT INTO app_meta (key, value) VALUES (?, ?)",
+            (BASIC_WORDS_DONE_KEY, datetime.now().isoformat(timespec="seconds")),
+        )
     return added
 
 

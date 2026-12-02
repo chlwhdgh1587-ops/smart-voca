@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # 2026-10-21 - 스마트보카 - SQLite 연결과 테이블 생성 (2026-11-25 스키마 v2: 사용자별 학습, 시험, 설정 추가)
+#   2026-12-02: app_meta 테이블 추가 (기초 단어 적재 완료 표시, 지운 단어가 되살아나지 않게)
 # 파일 위치: src/db.py
 
 import sqlite3
@@ -99,6 +100,12 @@ SCHEMA_STATEMENTS = [
         selected_answer TEXT,
         is_correct INTEGER CHECK (is_correct IN (0, 1)),
         answered_at TEXT
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS app_meta (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
     )
     """,
 ]
