@@ -3,9 +3,9 @@
 <section class="card study" data-word-id="{{ question.word_id }}" data-english="{{ question.english }}">
   <div class="study-top">
     <span class="chip {% if question.block == 'review' %}review{% endif %}">{{ question.block_label }}</span>
-    <p class="progress">{{ question.block_done + 1 }} / {{ question.block_total }}</p>
+    <p class="progress">{{ question.session_done }} / {{ question.session_total }}</p>
   </div>
-  <div class="progress-bar"><span style="width: {{ (question.block_done * 100 // question.block_total) if question.block_total else 0 }}%"></span></div>
+  <div class="progress-bar"><span style="width: {{ (question.session_done * 100 // question.session_total) if question.session_total else 0 }}%"></span></div>
 
   <p class="english">{{ question.english }}</p>
   <p class="muted">알맞은 뜻을 고르세요</p>

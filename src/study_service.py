@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 # 2026-10-21 - 스마트보카 - 세션 구성, 객관식 출제, 답안 처리, 복습 해제 (FR-02, FR-03)
 #   2026-11-25: 계정별 학습 상태, 설정 반영, 일차 계산, 자주 틀린 단어 섞기, 카드 목록 추가
+#   2026-12-02: 세션 전체 진행률(끝낸 단어 수 / 세션 단어 수) 추가
 # 파일 위치: src/study_service.py
 
 import math
@@ -50,6 +51,7 @@ class ActiveSession:
     current: dict = None
     answered: int = 0
     correct: int = 0
+    total_words: int = 0       # 세션 시작 시 복습+신규 블록의 단어 수 합계 (끝난 블록은 blocks에서 빠진다)
 
 
 _active_sessions = {}      # user_id -> ActiveSession
@@ -250,7 +252,14 @@ def resume_or_start_session(conn, user_id, today):
             "INSERT INTO study_session (user_id, session_date, started_at, new_target) VALUES (?, ?, ?, ?)",
             (user_id, today, _timestamp(today), remaining),
         )
-    active = ActiveSession(user_id=user_id, session_id=cursor.lastrowid, session_date=today, blocks=blocks)
+    total_words = sum(block.total for block in blocks)
+    active = ActiveSession(
+        user_id=user_id,
+        session_id=cursor.lastrowid,
+        session_date=today,
+        blocks=blocks,
+        total_words=total_words,
+    )
     _active_sessions[user_id] = active
     return active
 
@@ -323,6 +332,16 @@ def _prepare_next(conn, active):
     return False
 
 
+def session_progress(active):
+    """세션 전체 진행률 (끝낸 단어 수, 세션 단어 수).
+
+    틀려서 다시 나오는 단어는 맞힐 때까지 끝난 것으로 치지 않는다.
+    큐에 남은 단어가 곧 아직 끝나지 않은 단어다 (큐에는 단어가 한 번만 들어 있다).
+    """
+    remaining = sum(len(block.queue) for block in active.blocks)
+    return active.total_words - remaining, active.total_words
+
+
 def current_question(conn, active, rng=None):
     """현재 문제를 돌려준다. 세션이 끝났으면 None을 돌려준다."""
     rng = rng or random
@@ -330,6 +349,8 @@ def current_question(conn, active, rng=None):
         if not _prepare_next(conn, active):
             return None
         active.current = _make_question(conn, active.blocks[0], rng)
+    done, total = session_progress(active)
+    active.current.update(session_done=done, session_total=total)
     return active.current
 
 

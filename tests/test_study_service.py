@@ -200,6 +200,30 @@ class StudyServiceTest(unittest.TestCase):
         self.assertEqual(unfinished, 1)
         self.assertEqual(self.state(answered_english)["in_review"], 1)
 
+    def test_session_progress_counts_finished_words_across_blocks(self):
+        # 화면 진행률: 끝낸 단어 수 / 세션 단어 수. 틀린 단어는 맞힐 때까지 끝난 것으로 치지 않는다
+        self.add_words()
+        active = study_service.resume_or_start_session(self.conn, USER, DAY1)
+        self.assertEqual(study_service.session_progress(active), (0, len(WORDS)))
+
+        question = study_service.current_question(self.conn, active, self.rng)
+        self.assertEqual((question["session_done"], question["session_total"]), (0, len(WORDS)))
+        wrong = next(option for option in question["options"] if option != question["correct_meaning"])
+        study_service.submit_answer(self.conn, USER, question["word_id"], wrong, DAY1)
+        question = study_service.current_question(self.conn, active, self.rng)
+        self.assertEqual(question["session_done"], 0)
+
+        study_service.submit_answer(self.conn, USER, question["word_id"], question["correct_meaning"], DAY1)
+        question = study_service.current_question(self.conn, active, self.rng)
+        self.assertEqual((question["session_done"], question["session_total"]), (1, len(WORDS)))
+
+    def test_session_progress_reaches_total_on_last_answer(self):
+        # 마지막 문제를 맞히면 세션 단어 수와 같아지고 세션이 끝난다
+        self.add_words()
+        active = study_service.resume_or_start_session(self.conn, USER, DAY1)
+        self.answer_all_correctly(active, DAY1)
+        self.assertEqual(study_service.session_progress(active), (len(WORDS), len(WORDS)))
+
 
 if __name__ == "__main__":
     unittest.main()
