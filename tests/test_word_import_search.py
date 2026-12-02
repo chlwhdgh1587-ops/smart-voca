@@ -96,11 +96,11 @@ class SeedIfEmptyTest(unittest.TestCase):
         import seed_words  # noqa: E402
 
         seed_words.seed_missing_words(self.conn)
-        word_id = self.conn.execute("SELECT id FROM word WHERE english = 'available'").fetchone()[0]
+        word_id = self.conn.execute("SELECT id FROM word WHERE english = 'apple'").fetchone()[0]
         word_service.delete_word(self.conn, word_id)
         self.assertEqual(seed_words.seed_missing_words(self.conn), 0)
         self.assertEqual(self.word_count(), 99)
-        remaining = self.conn.execute("SELECT COUNT(*) FROM word WHERE english = 'available'").fetchone()[0]
+        remaining = self.conn.execute("SELECT COUNT(*) FROM word WHERE english = 'apple'").fetchone()[0]
         self.assertEqual(remaining, 0)
 
     def test_student_words_are_kept_and_missing_basic_words_are_added(self):
@@ -115,10 +115,10 @@ class SeedIfEmptyTest(unittest.TestCase):
         # 같은 영단어가 이미 있으면 뜻을 바꾸지 않는다
         import seed_words  # noqa: E402
 
-        word_service.add_word(self.conn, "available", "가능한")
+        word_service.add_word(self.conn, "apple", "애플")
         self.assertEqual(seed_words.seed_missing_words(self.conn), 99)
-        meaning = self.conn.execute("SELECT meaning FROM word WHERE english = 'available'").fetchone()[0]
-        self.assertEqual(meaning, "가능한")
+        meaning = self.conn.execute("SELECT meaning FROM word WHERE english = 'apple'").fetchone()[0]
+        self.assertEqual(meaning, "애플")
 
     def test_missing_csv_adds_nothing(self):
         import seed_words  # noqa: E402
