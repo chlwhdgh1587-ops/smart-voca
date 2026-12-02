@@ -17,7 +17,7 @@
 
 ```bash
 python -m pip install -r requirements.txt
-python src/seed_words.py      # 기초 단어 100개 적재 (최초 1회, 선택)
+python src/seed_words.py      # 기초 단어 200개 적재 (앱 기동 시 빠진 단어 자동 추가, 선택)
 python src/app.py             # 이 PC: http://127.0.0.1:5000 / 같은 네트워크: http://<PC의 IP>:5000
 ```
 
@@ -65,7 +65,7 @@ docker run --rm -p 8080:8080 -e SECRET_KEY=change-me -v smartvoca-data:/data sma
 |----|----------|------|
 | VOCA-FR-001 | 영단어와 뜻을 직접 입력해 등록 | 구현 |
 | VOCA-FR-002 | 단어 목록 보기, 수정·삭제 | 구현 |
-| VOCA-FR-003 | CSV 일괄 등록 (중복은 건너뜀) | 구현 (제공 2,000개 파일은 미보유. 100개 파일로 검증) |
+| VOCA-FR-003 | CSV 일괄 등록 (중복은 건너뜀) | 구현 (제공 2,000개 파일은 미보유. 200개 파일로 검증) |
 | VOCA-FR-004 | 영단어 또는 뜻으로 검색 | 구현 |
 | VOCA-FR-011 | 하루 학습량에 따른 1일차, 2일차 진도 | 구현 |
 | VOCA-FR-012 | 카드로 한 장씩 영단어 → 뜻 보기 | 구현 |
