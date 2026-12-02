@@ -4,6 +4,7 @@
 # 파일 위치: tests/test_word_import_search.py
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -87,9 +88,9 @@ class SeedIfEmptyTest(unittest.TestCase):
     def test_empty_db_gets_basic_words_once(self):
         import seed_words  # noqa: E402
 
-        self.assertEqual(seed_words.seed_missing_words(self.conn), 100)
+        self.assertEqual(seed_words.seed_missing_words(self.conn), 200)
         self.assertEqual(seed_words.seed_missing_words(self.conn), 0)
-        self.assertEqual(self.word_count(), 100)
+        self.assertEqual(self.word_count(), 200)
 
     def test_deleted_basic_word_stays_deleted_after_restart(self):
         # 한 번 적재한 뒤 학생이 지운 기초 단어는 다시 켜도 되살아나지 않는다
@@ -99,7 +100,7 @@ class SeedIfEmptyTest(unittest.TestCase):
         word_id = self.conn.execute("SELECT id FROM word WHERE english = 'apple'").fetchone()[0]
         word_service.delete_word(self.conn, word_id)
         self.assertEqual(seed_words.seed_missing_words(self.conn), 0)
-        self.assertEqual(self.word_count(), 99)
+        self.assertEqual(self.word_count(), 199)
         remaining = self.conn.execute("SELECT COUNT(*) FROM word WHERE english = 'apple'").fetchone()[0]
         self.assertEqual(remaining, 0)
 
@@ -108,17 +109,31 @@ class SeedIfEmptyTest(unittest.TestCase):
         import seed_words  # noqa: E402
 
         word_service.add_word(self.conn, "zebra", "얼룩말")
-        self.assertEqual(seed_words.seed_missing_words(self.conn), 100)
-        self.assertEqual(self.word_count(), 101)
+        self.assertEqual(seed_words.seed_missing_words(self.conn), 200)
+        self.assertEqual(self.word_count(), 201)
 
     def test_existing_basic_word_keeps_its_meaning(self):
         # 같은 영단어가 이미 있으면 뜻을 바꾸지 않는다
         import seed_words  # noqa: E402
 
         word_service.add_word(self.conn, "apple", "애플")
-        self.assertEqual(seed_words.seed_missing_words(self.conn), 99)
+        self.assertEqual(seed_words.seed_missing_words(self.conn), 199)
         meaning = self.conn.execute("SELECT meaning FROM word WHERE english = 'apple'").fetchone()[0]
         self.assertEqual(meaning, "애플")
+
+    def test_changed_list_adds_only_new_words_once(self):
+        # 목록 파일이 바뀌면 새 단어만 한 번 더 채우고, 같은 목록이면 다시 채우지 않는다
+        import seed_words  # noqa: E402
+
+        list_dir = Path(tempfile.mkdtemp())
+        first = list_dir / "first.csv"
+        first.write_text("english,meaning\napple,사과\n", encoding="utf-8")
+        second = list_dir / "second.csv"
+        second.write_text("english,meaning\napple,사과\nkiwi,키위\n", encoding="utf-8")
+        self.assertEqual(seed_words.seed_missing_words(self.conn, first), 1)
+        self.assertEqual(seed_words.seed_missing_words(self.conn, second), 1)
+        self.assertEqual(seed_words.seed_missing_words(self.conn, second), 0)
+        self.assertEqual(self.word_count(), 2)
 
     def test_missing_csv_adds_nothing(self):
         import seed_words  # noqa: E402

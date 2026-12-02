@@ -1,101 +1,201 @@
-english,meaning
-apple,사과
-banana,바나나
-cherry,체리
-grape,포도
-lemon,레몬
-orange,오렌지
-melon,멜론
-peach,복숭아
-pear,배
-strawberry,딸기
-book,책
-pen,펜
-pencil,연필
-eraser,지우개
-desk,책상
-chair,의자
-door,문
-window,창문
-wall,벽
-floor,바닥
-school,학교
-teacher,선생님
-student,학생
-friend,친구
-family,가족
-mother,어머니
-father,아버지
-sister,여자 형제
-brother,남자 형제
-baby,아기
-child,아이
-man,남자
-woman,여자
-boy,소년
-girl,소녀
-dog,개
-cat,고양이
-bird,새
-fish,물고기
-horse,말
-cow,소
-pig,돼지
-rabbit,토끼
-tiger,호랑이
-lion,사자
-water,물
-milk,우유
-bread,빵
-rice,밥
-egg,달걀
-meat,고기
-cheese,치즈
-tea,차
-coffee,커피
-red,빨간색
-blue,파란색
-green,초록색
-yellow,노란색
-black,검은색
-white,흰색
-big,큰
-small,작은
-hot,뜨거운
-cold,차가운
-happy,행복한
-sad,슬픈
-fast,빠른
-slow,느린
-new,새로운
-old,오래된
-good,좋은
-bad,나쁜
-run,달리다
-walk,걷다
-eat,먹다
-drink,마시다
-read,읽다
-write,쓰다
-sleep,자다
-open,열다
-close,닫다
-sit,앉다
-stand,서다
-jump,뛰다
-swim,수영하다
-sing,노래하다
-dance,춤추다
-think,생각하다
-know,알다
-want,원하다
-give,주다
-take,가져가다
-make,만들다
-buy,사다
-sell,팔다
-come,오다
-go,가다
-see,보다
-look,바라보다
-listen,듣다
+english,meaning,example
+apple,사과,
+banana,바나나,
+cherry,체리,
+grape,포도,
+lemon,레몬,
+orange,오렌지,
+melon,멜론,
+peach,복숭아,
+pear,배,
+strawberry,딸기,
+book,책,
+pen,펜,
+pencil,연필,
+eraser,지우개,
+desk,책상,
+chair,의자,
+door,문,
+window,창문,
+wall,벽,
+floor,바닥,
+school,학교,
+teacher,선생님,
+student,학생,
+friend,친구,
+family,가족,
+mother,어머니,
+father,아버지,
+sister,여자 형제,
+brother,남자 형제,
+baby,아기,
+child,아이,
+man,남자,
+woman,여자,
+boy,소년,
+girl,소녀,
+dog,개,
+cat,고양이,
+bird,새,
+fish,물고기,
+horse,말,
+cow,소,
+pig,돼지,
+rabbit,토끼,
+tiger,호랑이,
+lion,사자,
+water,물,
+milk,우유,
+bread,빵,
+rice,밥,
+egg,달걀,
+meat,고기,
+cheese,치즈,
+tea,차,
+coffee,커피,
+red,빨간색,
+blue,파란색,
+green,초록색,
+yellow,노란색,
+black,검은색,
+white,흰색,
+big,큰,
+small,작은,
+hot,뜨거운,
+cold,차가운,
+happy,행복한,
+sad,슬픈,
+fast,빠른,
+slow,느린,
+new,새로운,
+old,오래된,
+good,좋은,
+bad,나쁜,
+run,달리다,
+walk,걷다,
+eat,먹다,
+drink,마시다,
+read,읽다,
+write,쓰다,
+sleep,자다,
+open,열다,
+close,닫다,
+sit,앉다,
+stand,서다,
+jump,뛰다,
+swim,수영하다,
+sing,노래하다,
+dance,춤추다,
+think,생각하다,
+know,알다,
+want,원하다,
+give,주다,
+take,가져가다,
+make,만들다,
+buy,사다,
+sell,팔다,
+come,오다,
+go,가다,
+see,보다,
+look,바라보다,
+listen,듣다,
+hospital,병원,She works at a hospital near the station.
+doctor,의사,The doctor checked my temperature.
+nurse,간호사,The nurse gave me a glass of water.
+medicine,약,Take this medicine after dinner.
+museum,박물관,We visited the history museum yesterday.
+library,도서관,I borrowed three books from the library.
+bank,은행,The bank opens at nine o'clock.
+market,시장,My mother buys vegetables at the market.
+station,역,The train leaves from the main station.
+airport,공항,We waited for an hour at the airport.
+ticket,표,You need a ticket to enter the park.
+bus,버스,The bus stops in front of the school.
+train,기차,The train to Busan is very fast.
+car,자동차,My father drives a small blue car.
+bicycle,자전거,I ride my bicycle to school every day.
+airplane,비행기,The airplane landed on time.
+ship,선박,The ship sailed across the ocean.
+road,도로,The road to the village is very narrow.
+bridge,다리,We walked across the bridge over the river.
+mountain,산,The mountain is covered with snow in winter.
+river,강,A river flows through the middle of the city.
+sea,바다,We swam in the sea during summer.
+forest,숲,Many birds live in the deep forest.
+island,섬,The island is famous for its beaches.
+city,도시,Seoul is a big city with many people.
+village,마을,The village has one small school.
+country,나라,Korea is a small country in Asia.
+weather,날씨,The weather is nice today.
+rain,비,It will rain tomorrow afternoon.
+snow,눈,Snow fell all night long.
+wind,바람,The wind blew my hat away.
+cloud,구름,A big white cloud floated over the hill.
+sun,태양,The sun rises in the east.
+moon,달,The moon looks bright tonight.
+star,별,I can see many stars in the dark sky.
+sky,하늘,The sky turned orange at sunset.
+flower,꽃,This flower smells really sweet.
+tree,나무,We planted a tree in our yard.
+grass,풀,Children played on the green grass.
+leaf,나뭇잎,A yellow leaf fell from the tree.
+garden,정원,My grandmother grows roses in her garden.
+kitchen,부엌,Dinner is ready in the kitchen.
+bedroom,침실,My bedroom is on the second floor.
+bathroom,욕실,The bathroom is next to the kitchen.
+table,탁자,"Put the plates on the table, please."
+bed,침대,I go to bed at ten o'clock.
+lamp,전등,"Turn on the lamp, it is dark."
+key,열쇠,I lost the key to my house.
+phone,전화기,My phone battery is almost empty.
+computer,컴퓨터,I use the computer to do my homework.
+picture,그림,She painted a picture of the sea.
+letter,편지,He wrote a letter to his friend.
+newspaper,신문,My father reads the newspaper every morning.
+magazine,잡지,This magazine has many photos of animals.
+music,음악,I listen to music while I study.
+movie,영화,We watched a funny movie last night.
+game,게임,Let's play a game after lunch.
+sport,스포츠,Swimming is my favorite sport.
+soccer,축구,Our class played soccer on Friday.
+ball,공,Kick the ball to me!
+color,색깔,What is your favorite color?
+shirt,셔츠,He wore a white shirt to the party.
+shoe,신발,These shoes are too small for me.
+hat,모자,She put on a red hat.
+dress,원피스,She wore a long dress to the wedding.
+money,돈,I saved my money to buy a bicycle.
+gift,선물,She gave me a gift on my birthday.
+cake,케이크,We ate a big chocolate cake together.
+salad,샐러드,I had a salad for lunch.
+soup,수프,"The soup is hot, so be careful."
+juice,주스,Would you like some orange juice?
+sugar,설탕,Add a spoon of sugar to the tea.
+salt,소금,This soup needs a little salt.
+butter,버터,Spread some butter on the bread.
+chicken,닭고기,We had chicken and rice for dinner.
+potato,감자,Potatoes are cheap in autumn.
+tomato,토마토,The tomato is red and juicy.
+onion,양파,Cut the onion into small pieces.
+carrot,당근,Rabbits love to eat carrots.
+fruit,과일,Eat more fruit and vegetables.
+breakfast,아침 식사,I eat breakfast at seven o'clock.
+lunch,점심,What did you have for lunch?
+dinner,저녁 식사,Let's have dinner together tonight.
+morning,아침,I feel great this morning.
+evening,저녁,We take a walk in the evening.
+night,밤,The stars shine at night.
+week,주,I have three tests this week.
+month,월,There are twelve months in a year.
+year,년,I will be twelve years old next year.
+hour,시간,The movie lasts about two hours.
+minute,분,"Wait a minute, please."
+second,초,There are sixty seconds in a minute.
+today,오늘,Today is a sunny day.
+tomorrow,내일,See you tomorrow!
+yesterday,어제,I met my friend yesterday.
+always,항상,She always smiles at me.
+never,결코 ~않다,I never eat fast food.
+often,자주,We often go to the park on Sundays.
+usually,보통,I usually wake up early.
+spring,봄,Flowers bloom in spring.

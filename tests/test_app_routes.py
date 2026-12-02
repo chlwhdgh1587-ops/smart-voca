@@ -167,13 +167,13 @@ class AppRoutesTest(unittest.TestCase):
         self.assertEqual(self.client.get("/exam/999/result").status_code, 404)
 
     def test_app_start_seeds_empty_db_with_basic_words(self):
-        # 서버 기동(create_app 기본값): 빈 DB에 기초 단어 100개가 들어간다 (2026-12-02)
+        # 서버 기동(create_app 기본값): 빈 DB에 기초 단어 200개가 들어간다 (2026-12-02)
         seeded_dir = tempfile.mkdtemp()
         try:
             seeded_path = str(Path(seeded_dir) / "seeded.db")
             voca_app.create_app(seeded_path)
             count = db.connect(seeded_path).execute("SELECT COUNT(*) FROM word").fetchone()[0]
-            self.assertEqual(count, 100)
+            self.assertEqual(count, 200)
         finally:
             shutil.rmtree(seeded_dir, ignore_errors=True)
 

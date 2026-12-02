@@ -8,8 +8,8 @@
 # CSV 열: english, meaning, example (UTF-8, example은 선택)
 
 import csv
+import hashlib
 import sys
-from datetime import datetime
 from pathlib import Path
 
 import db
@@ -38,24 +38,28 @@ def load_words(conn, csv_path):
     return added, skipped, invalid
 
 
-BASIC_WORDS_DONE_KEY = "basic_words_seeded"
+BASIC_WORDS_DIGEST_KEY = "basic_words_sha256"
 
 
 def seed_missing_words(conn, csv_path=DEFAULT_CSV_PATH):
-    """기초 단어를 DB에 한 번만 넣고, 넣은 수를 돌려준다.
+    """기초 단어 목록이 바뀌었을 때 DB에 없는 단어만 넣고, 넣은 수를 돌려준다.
 
-    처음 실행할 때 DB에 없는 기초 단어만 넣고 완료 표시를 남긴다. 완료 표시가 있으면 아무것도 하지 않는다.
-    그래서 학생이 지운 기초 단어는 앱을 다시 켜도 되살아나지 않는다. 이미 있는 단어(뜻 포함)는 덮어쓰지 않는다.
-    파일이 없으면 완료 표시도 남기지 않고 0을 돌려준다.
+    완료 표시에는 적재한 목록 파일의 해시를 남긴다. 목록이 그대로면 아무것도 하지 않으므로
+    학생이 지운 기초 단어는 앱을 다시 켜도 되살아나지 않는다. 목록 파일이 바뀌면 한 번 더 빠진 단어를 채운다.
+    이미 있는 단어(뜻 포함)는 덮어쓰지 않는다. 파일이 없으면 0을 돌려준다.
     """
-    done = conn.execute("SELECT value FROM app_meta WHERE key = ?", (BASIC_WORDS_DONE_KEY,)).fetchone()
-    if done is not None or not Path(csv_path).exists():
+    path = Path(csv_path)
+    if not path.exists():
         return 0
-    added, _skipped, _invalid = load_words(conn, csv_path)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    done = conn.execute("SELECT value FROM app_meta WHERE key = ?", (BASIC_WORDS_DIGEST_KEY,)).fetchone()
+    if done is not None and done[0] == digest:
+        return 0
+    added, _skipped, _invalid = load_words(conn, path)
     with conn:
         conn.execute(
-            "INSERT INTO app_meta (key, value) VALUES (?, ?)",
-            (BASIC_WORDS_DONE_KEY, datetime.now().isoformat(timespec="seconds")),
+            "INSERT OR REPLACE INTO app_meta (key, value) VALUES (?, ?)",
+            (BASIC_WORDS_DIGEST_KEY, digest),
         )
     return added
 
