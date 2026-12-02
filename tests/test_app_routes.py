@@ -52,7 +52,7 @@ class AppRoutesTest(unittest.TestCase):
         study_service.reset_state()
         self.temp_dir = tempfile.mkdtemp()
         self.db_path = str(Path(self.temp_dir) / "test.db")
-        self.app = voca_app.create_app(self.db_path)
+        self.app = voca_app.create_app(self.db_path, seed_basic_words=False)
         self.app.config["TESTING"] = True
         self.client = self.app.test_client()
         seed = db.connect(self.db_path)
@@ -165,6 +165,17 @@ class AppRoutesTest(unittest.TestCase):
 
     def test_unknown_exam_is_not_found(self):
         self.assertEqual(self.client.get("/exam/999/result").status_code, 404)
+
+    def test_app_start_seeds_empty_db_with_basic_words(self):
+        # 서버 기동(create_app 기본값): 빈 DB에 기초 단어 100개가 들어간다 (2026-12-02)
+        seeded_dir = tempfile.mkdtemp()
+        try:
+            seeded_path = str(Path(seeded_dir) / "seeded.db")
+            voca_app.create_app(seeded_path)
+            count = db.connect(seeded_path).execute("SELECT COUNT(*) FROM word").fetchone()[0]
+            self.assertEqual(count, 100)
+        finally:
+            shutil.rmtree(seeded_dir, ignore_errors=True)
 
     def test_study_done_page_lists_wrong_words(self):
         # 완료 화면: 맞힌/틀린 문제 수와 틀린 단어(정답 뜻)를 보여 준다

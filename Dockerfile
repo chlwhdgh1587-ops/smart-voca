@@ -21,6 +21,9 @@ RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin appuser \
 
 COPY src/ ./src/
 
+# 기초 단어 파일만 넣는다. 앱은 단어가 하나도 없을 때 이 파일로 시작 시 적재한다 (src/seed_words.py)
+COPY data/words_public.csv ./data/words_public.csv
+
 USER 10001
 
 EXPOSE 8080

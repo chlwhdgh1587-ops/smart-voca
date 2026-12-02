@@ -73,5 +73,37 @@ class WordSearchImportTest(unittest.TestCase):
         self.assertGreater(result["added"], 90)
 
 
+class SeedIfEmptyTest(unittest.TestCase):
+    # 서버 DB가 비어 있을 때만 기초 단어를 넣는다 (2026-12-02)
+    def setUp(self):
+        self.conn = db.connect(db.MEMORY_DB)
+
+    def tearDown(self):
+        self.conn.close()
+
+    def word_count(self):
+        return self.conn.execute("SELECT COUNT(*) FROM word").fetchone()[0]
+
+    def test_empty_db_gets_basic_words_once(self):
+        import seed_words  # noqa: E402
+
+        self.assertEqual(seed_words.seed_if_empty(self.conn), 100)
+        self.assertEqual(seed_words.seed_if_empty(self.conn), 0)
+        self.assertEqual(self.word_count(), 100)
+
+    def test_existing_words_are_not_touched(self):
+        import seed_words  # noqa: E402
+
+        word_service.add_word(self.conn, "apple", "사과")
+        self.assertEqual(seed_words.seed_if_empty(self.conn), 0)
+        self.assertEqual(self.word_count(), 1)
+
+    def test_missing_csv_adds_nothing(self):
+        import seed_words  # noqa: E402
+
+        self.assertEqual(seed_words.seed_if_empty(self.conn, Path("no-such-file.csv")), 0)
+        self.assertEqual(self.word_count(), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

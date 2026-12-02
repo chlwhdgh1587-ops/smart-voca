@@ -3,6 +3,7 @@
 # 2026-10-21 - 스마트보카 - Flask 진입점과 HTTP 라우트 (아키텍처 설계서 5절)
 #   2026-11-25: 검색·CSV 가져오기, 카드 암기, 시험, 통계 확장 라우트 추가
 #   2026-12-02: 같은 네트워크의 다른 PC에서 접속하도록 기본 주소를 0.0.0.0으로 변경 (SMARTVOCA_HOST로 바꿈)
+#   2026-12-02: 시작할 때 단어가 하나도 없으면 기초 단어 100개를 자동 적재 (서버 DB 빈 상태 대응)
 # 파일 위치: src/app.py
 #
 # 실행: python src/app.py  →  이 PC: http://127.0.0.1:5000, 같은 네트워크: http://<PC의 IP>:5000
@@ -21,6 +22,7 @@ import auth_service
 import db
 import exam_service
 import report_service
+import seed_words
 import settings_service
 import study_service
 import word_service
@@ -45,7 +47,7 @@ def today_string():
     return date.today().isoformat()
 
 
-def create_app(db_path=None):
+def create_app(db_path=None, seed_basic_words=True):
     app = Flask(__name__)
     # 세션 키는 환경변수 SECRET_KEY로 받는다. 없으면 기동할 때 무작위로 만든다 (코드·이미지에 비밀값을 두지 않는다).
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
@@ -55,6 +57,13 @@ def create_app(db_path=None):
     # 세션 쿠키는 다른 사이트에서 보낸 POST에 붙지 않게 한다 (CSRF 완화)
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     app.config["SESSION_COOKIE_HTTPONLY"] = True
+    # 단어가 하나도 없으면 기초 단어를 넣는다. 이미 단어가 있으면 아무것도 하지 않는다.
+    if seed_basic_words:
+        seed_conn = db.connect(app.config["DB_PATH"])
+        try:
+            seed_words.seed_if_empty(seed_conn)
+        finally:
+            seed_conn.close()
 
     @app.teardown_appcontext
     def close_db(_error):

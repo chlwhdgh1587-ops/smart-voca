@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # 2026-10-21 - 스마트보카 - 공개 단어 목록(CSV)을 DB에 1회 적재 (NFR-05)
+#   2026-12-02: 단어가 하나도 없을 때 앱 시작 시 자동 적재 (seed_if_empty, 서버 이미지용)
 # 파일 위치: src/seed_words.py
 #
 # 사용법: python src/seed_words.py [CSV 경로]
@@ -34,6 +35,19 @@ def load_words(conn, csv_path):
             except word_service.WordError:
                 invalid += 1
     return added, skipped, invalid
+
+
+def seed_if_empty(conn, csv_path=DEFAULT_CSV_PATH):
+    """단어가 하나도 없을 때만 기초 단어를 넣고, 넣은 수를 돌려준다.
+
+    이미 단어가 있거나 파일이 없으면 아무것도 하지 않는다. 서버 DB가 비어 있어도 앱이 바로 학습할 수 있게 한다.
+    """
+    if conn.execute("SELECT COUNT(*) FROM word").fetchone()[0] > 0:
+        return 0
+    if not Path(csv_path).exists():
+        return 0
+    added, _skipped, _invalid = load_words(conn, csv_path)
+    return added
 
 
 def main(argv):
