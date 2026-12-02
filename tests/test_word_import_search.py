@@ -74,7 +74,7 @@ class WordSearchImportTest(unittest.TestCase):
 
 
 class SeedIfEmptyTest(unittest.TestCase):
-    # 서버 DB가 비어 있을 때만 기초 단어를 넣는다 (2026-12-02)
+    # 기초 단어 중 DB에 없는 것만 넣는다 (2026-12-02)
     def setUp(self):
         self.conn = db.connect(db.MEMORY_DB)
 
@@ -87,21 +87,31 @@ class SeedIfEmptyTest(unittest.TestCase):
     def test_empty_db_gets_basic_words_once(self):
         import seed_words  # noqa: E402
 
-        self.assertEqual(seed_words.seed_if_empty(self.conn), 100)
-        self.assertEqual(seed_words.seed_if_empty(self.conn), 0)
+        self.assertEqual(seed_words.seed_missing_words(self.conn), 100)
+        self.assertEqual(seed_words.seed_missing_words(self.conn), 0)
         self.assertEqual(self.word_count(), 100)
 
-    def test_existing_words_are_not_touched(self):
+    def test_student_words_are_kept_and_missing_basic_words_are_added(self):
+        # 학생이 직접 등록한 단어는 그대로 두고, 빠진 기초 단어만 채운다
         import seed_words  # noqa: E402
 
-        word_service.add_word(self.conn, "apple", "사과")
-        self.assertEqual(seed_words.seed_if_empty(self.conn), 0)
-        self.assertEqual(self.word_count(), 1)
+        word_service.add_word(self.conn, "zebra", "얼룩말")
+        self.assertEqual(seed_words.seed_missing_words(self.conn), 100)
+        self.assertEqual(self.word_count(), 101)
+
+    def test_existing_basic_word_keeps_its_meaning(self):
+        # 같은 영단어가 이미 있으면 뜻을 바꾸지 않는다
+        import seed_words  # noqa: E402
+
+        word_service.add_word(self.conn, "available", "가능한")
+        self.assertEqual(seed_words.seed_missing_words(self.conn), 99)
+        meaning = self.conn.execute("SELECT meaning FROM word WHERE english = 'available'").fetchone()[0]
+        self.assertEqual(meaning, "가능한")
 
     def test_missing_csv_adds_nothing(self):
         import seed_words  # noqa: E402
 
-        self.assertEqual(seed_words.seed_if_empty(self.conn, Path("no-such-file.csv")), 0)
+        self.assertEqual(seed_words.seed_missing_words(self.conn, Path("no-such-file.csv")), 0)
         self.assertEqual(self.word_count(), 0)
 
 

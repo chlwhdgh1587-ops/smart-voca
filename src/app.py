@@ -3,7 +3,7 @@
 # 2026-10-21 - 스마트보카 - Flask 진입점과 HTTP 라우트 (아키텍처 설계서 5절)
 #   2026-11-25: 검색·CSV 가져오기, 카드 암기, 시험, 통계 확장 라우트 추가
 #   2026-12-02: 같은 네트워크의 다른 PC에서 접속하도록 기본 주소를 0.0.0.0으로 변경 (SMARTVOCA_HOST로 바꿈)
-#   2026-12-02: 시작할 때 단어가 하나도 없으면 기초 단어 100개를 자동 적재 (서버 DB 빈 상태 대응)
+#   2026-12-02: 시작할 때 DB에 없는 기초 단어를 자동 적재 (서버 DB 빈 상태 대응)
 # 파일 위치: src/app.py
 #
 # 실행: python src/app.py  →  이 PC: http://127.0.0.1:5000, 같은 네트워크: http://<PC의 IP>:5000
@@ -57,11 +57,11 @@ def create_app(db_path=None, seed_basic_words=True):
     # 세션 쿠키는 다른 사이트에서 보낸 POST에 붙지 않게 한다 (CSRF 완화)
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     app.config["SESSION_COOKIE_HTTPONLY"] = True
-    # 단어가 하나도 없으면 기초 단어를 넣는다. 이미 단어가 있으면 아무것도 하지 않는다.
+    # 기초 단어 중 DB에 없는 것만 넣는다. 이미 있는 단어는 건드리지 않는다.
     if seed_basic_words:
         seed_conn = db.connect(app.config["DB_PATH"])
         try:
-            seed_words.seed_if_empty(seed_conn)
+            seed_words.seed_missing_words(seed_conn)
         finally:
             seed_conn.close()
 
